@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Solicitação de API — dados de planejamento</title>
+<style>
+  :root{--bg:#FAF7F2;--surface:#FFFFFF;--surface2:#F3EEE6;--ink:#2B2622;--ink2:#6B6259;--line:#E5DDD1;
+    --indigo:#5A68B8;--indigo-soft:#EDEFF9;--orange:#FD7236;--orange-dark:#E05E23;--warn-soft:#F9F0E2;--warn:#B4762A;
+    --ok:#3E8E5A;--ok-soft:#E8F3EC;--erro:#B3402E;--erro-soft:#F9E8E4}
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--bg);color:var(--ink);font-family:'DM Sans','Segoe UI',system-ui,-apple-system,sans-serif;font-size:15.5px;line-height:1.55}
+  .wrap{max-width:720px;margin:0 auto;padding:40px 20px 80px}
+  .brand{font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--orange)}
+  h1{font-size:26px;line-height:1.25;margin:8px 0 10px;letter-spacing:-.01em}
+  .intro{color:var(--ink2);font-size:14.5px;margin:0 0 30px;max-width:60ch}
+  .bloco{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:22px;margin-bottom:18px;box-shadow:0 1px 2px rgba(43,38,34,.04)}
+  .tag{display:inline-block;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--indigo);background:var(--indigo-soft);border-radius:6px;padding:3px 9px}
+  .bloco h2{font-size:17px;margin:10px 0 2px}
+  .why{font-size:13px;color:var(--ink2);margin:0 0 18px}
+  .field{margin-bottom:18px}
+  .field:last-child{margin-bottom:4px}
+  label{display:block;font-size:14px;font-weight:600;margin-bottom:6px}
+  .req{color:var(--orange);font-weight:700}
+  .hint{font-size:12.5px;color:var(--ink2);margin-top:5px;line-height:1.45}
+  input[type=text],input[type=email],textarea,select{width:100%;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink);font:inherit;font-size:14px;padding:10px 12px}
+  textarea{min-height:72px;resize:vertical}
+  input:focus,textarea:focus,select:focus{outline:2px solid var(--indigo);outline-offset:1px;border-color:var(--indigo)}
+  .invalid{border-color:var(--erro)!important;background:var(--erro-soft)}
+  .chips{display:flex;flex-wrap:wrap;gap:8px}
+  .chip{border:1px solid var(--line);background:var(--surface);border-radius:999px;font:inherit;font-size:13px;padding:7px 14px;color:var(--ink2);cursor:pointer}
+  .chip[aria-pressed=true]{border-color:var(--indigo);color:var(--indigo);background:var(--indigo-soft);font-weight:600}
+  .flag{display:flex;gap:10px;background:var(--warn-soft);border-radius:9px;padding:10px 14px;font-size:13px;margin-top:8px}
+  .flag b{color:var(--warn)}
+  .oculto{display:none}
+  .hp{position:absolute;left:-5000px;top:-5000px}
+  .enviar{background:var(--orange);color:#fff;font:inherit;font-weight:700;font-size:15px;border:none;border-radius:10px;padding:13px 30px;cursor:pointer;margin-top:8px}
+  .enviar:hover{background:var(--orange-dark)}
+  .enviar:disabled{opacity:.6;cursor:wait}
+  .rodape{font-size:12.5px;color:var(--ink2);margin-top:14px}
+  .banner{border-radius:10px;padding:14px 16px;font-size:14px;margin:0 0 18px}
+  .banner.erro{background:var(--erro-soft);color:var(--erro)}
+  #sucesso{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:36px 30px;text-align:center}
+  #sucesso .icone{font-size:40px}
+  #sucesso h2{font-size:21px;margin:12px 0 8px}
+  #sucesso p{color:var(--ink2);font-size:14.5px;max-width:48ch;margin:0 auto 6px}
+  #sucesso .registro{display:inline-block;background:var(--ok-soft);color:var(--ok);font-weight:700;font-size:13px;border-radius:999px;padding:5px 14px;margin-top:14px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <span class="brand">Aval · Customer Success</span>
+  <h1>Solicitação de API — dados de planejamento</h1>
+  <p class="intro">Use este formulário para pedir dados da plataforma para construir indicadores e alertas de saúde do planejamento das obras. Sua resposta vira um card para o time de produto e engenharia avaliar. Descreva o problema com suas palavras — a tradução técnica é papel da engenharia. Tempo estimado: 7 minutos.</p>
+
+  <div id="erroBanner" class="banner erro oculto" role="alert"></div>
+
+  <form id="form" novalidate>
+    <div class="hp" aria-hidden="true"><label>Não preencha este campo<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+
+    <div class="bloco">
+      <span class="tag">Bloco A</span><h2>Quem está pedindo</h2>
+      <p class="why">Para o time saber com quem falar quando houver dúvida.</p>
+      <div class="field"><label for="nome">Seu nome <span class="req">*</span></label><input type="text" id="nome" name="nome" autocomplete="name"></div>
+      <div class="field"><label for="email">Seu e-mail <span class="req">*</span></label><input type="email" id="email" name="email" autocomplete="email" placeholder="voce@empresa.com.br"></div>
+      <div class="field"><label for="cliente">Cliente(s) ou construtora(s) que motivaram o pedido <span class="req">*</span></label><input type="text" id="cliente" name="cliente" placeholder="Ex.: Construtora Alfa, Construtora Beta"></div>
+      <div class="field"><label for="atende">Esta solicitação atende <span class="req">*</span></label>
+        <select id="atende" name="atende"><option value="">Selecione…</option><option>Um cliente específico</option><option>Vários clientes</option><option>Uso interno do CS</option></select></div>
+    </div>
+
+    <div class="bloco">
+      <span class="tag">Bloco B</span><h2>O problema que você quer resolver</h2>
+      <p class="why">O coração do pedido: descreva o problema, não a solução técnica.</p>
+      <div class="field"><label for="titulo">Título curto do pedido <span class="req">*</span></label><input type="text" id="titulo" name="titulo" maxlength="120" placeholder="Ex.: Alerta de reprogramação excessiva"><div class="hint">Vira o título do card — pense em como o time vai procurar por ele.</div></div>
+      <div class="field"><label for="pergunta">Que pergunta sobre a saúde do planejamento você precisa responder? <span class="req">*</span></label><textarea id="pergunta" name="pergunta" placeholder='Ex.: "As obras estão reprogramando tarefas demais em cima da hora?"'></textarea></div>
+      <div class="field"><label for="indicador">Qual indicador ou alerta você quer construir? <span class="req">*</span></label><textarea id="indicador" name="indicador" placeholder='Ex.: "% de tarefas reprogramadas dividido pelo total planejado na semana, por obra"'></textarea><div class="hint">Explique o cálculo em palavras — ninguém espera fórmula.</div></div>
+      <div class="field"><label for="acao">Que decisão ou ação será tomada a partir dele? <span class="req">*</span></label><textarea id="acao" name="acao" placeholder='Ex.: "Se passar de 30%, o CS agenda um ritual de replanejamento com a obra"'></textarea><div class="hint">Indicador sem ação vira relatório que ninguém abre. Este campo é o que prioriza seu pedido.</div></div>
+      <div class="field"><label for="workaround">Como você obtém (ou tenta obter) essa informação hoje?</label><textarea id="workaround" name="workaround" placeholder='Ex.: "Exporto o Excel do Planner toda segunda e cruzo à mão com a planilha da obra"'></textarea></div>
+    </div>
+
+    <div class="bloco">
+      <span class="tag">Bloco C</span><h2>Os dados que você precisa</h2>
+      <p class="why">Descreva como você fala no dia a dia.</p>
+      <div class="field"><label for="dados">Quais informações você precisa? <span class="req">*</span></label><textarea id="dados" name="dados" placeholder='Ex.: "Lista de tarefas da semana com % concluído, responsável e se foi reprogramada"'></textarea></div>
+      <div class="field"><label>Em qual módulo ou tela da plataforma você vê esses dados hoje?</label><div class="chips" id="chipsModulos"></div></div>
+      <div class="field"><label for="detalhe">Nível de detalhe necessário <span class="req">*</span></label>
+        <select id="detalhe" name="detalhe"><option value="">Selecione…</option><option>Por obra</option><option>Por serviço/pacote</option><option>Por equipe</option><option>Por tarefa</option><option>Não sei</option></select></div>
+      <div class="field"><label for="historico">Quanto de histórico você precisa? <span class="req">*</span></label>
+        <select id="historico" name="historico"><option value="">Selecione…</option><option>Só a foto atual</option><option>Últimos 30 dias</option><option>Últimos 6 meses</option><option>Desde o início da obra</option><option>Não sei</option></select></div>
+      <div class="field"><label for="frequencia">Com que frequência o dado precisa se atualizar? <span class="req">*</span></label>
+        <select id="frequencia" name="frequencia"><option value="">Selecione…</option><option>Tempo real</option><option>Diária</option><option>Semanal</option><option>Sob demanda (quando eu consultar)</option></select></div>
+    </div>
+
+    <div class="bloco">
+      <span class="tag">Bloco D</span><h2>Onde e quem vai usar</h2>
+      <p class="why">Define os requisitos de segurança e o tamanho da solução.</p>
+      <div class="field"><label>Onde os dados serão consumidos?</label><div class="chips" id="chipsConsumo"></div></div>
+      <div class="field"><label for="acesso">Quem vai acessar esses dados? <span class="req">*</span></label>
+        <select id="acesso" name="acesso"><option value="">Selecione…</option><option>Só o time interno (CS/Aval)</option><option>O cliente final também</option></select>
+        <div class="flag" id="flagAcesso" style="display:none"><span>⚠️</span><span><b>Cliente final acessando</b> exige validação de permissões por cliente e por obra — bom saber agora, muda o tamanho da entrega.</span></div></div>
+      <div class="field"><label for="escala">Quantas obras ou clientes usariam no primeiro momento?</label>
+        <select id="escala" name="escala"><option value="">Selecione…</option><option>1–5</option><option>6–20</option><option>Mais de 20</option><option>Não sei</option></select></div>
+    </div>
+
+    <div class="bloco">
+      <span class="tag">Bloco E</span><h2>Urgência e contexto</h2>
+      <p class="why">Urgência com motivo — é ela que ordena a fila.</p>
+      <div class="field"><label for="urgencia">Urgência <span class="req">*</span></label>
+        <select id="urgencia" name="urgencia"><option value="">Selecione…</option>
+          <option value="Crítica">Crítica — cliente em risco ou compromisso firmado</option>
+          <option value="Alta">Alta — precisamos neste trimestre</option>
+          <option value="Média">Média — neste semestre</option>
+          <option value="Baixa">Baixa — quando possível</option></select></div>
+      <div class="field oculto" id="campoCompromisso"><label for="compromisso">Qual é o compromisso e a data? <span class="req">*</span></label><input type="text" id="compromisso" name="compromisso" placeholder="Ex.: reunião de resultados com o cliente em 15/08"></div>
+      <div class="field"><label for="links">Links e exemplos</label><textarea id="links" name="links" placeholder="Planilha que você usa hoje, print, dashboard de referência…"></textarea></div>
+      <div class="field"><label for="obs">Observações</label><textarea id="obs" name="obs"></textarea></div>
+    </div>
+
+    <button type="submit" class="enviar" id="btnEnviar">Enviar solicitação</button>
+    <p class="rodape">Ao enviar, seu pedido vira um card no backlog do time de produto e fica registrado com data e número. O retorno acontece pelo card.</p>
+  </form>
+
+  <div id="sucesso" class="oculto">
+    <div class="icone">✅</div>
+    <h2>Solicitação registrada!</h2>
+    <p id="msgSucesso"></p>
+    <span class="registro" id="numRegistro"></span>
+  </div>
+</div>
+<script>
+(function () {
+  var API_URL = "https://nubgpbsdtxtjfjjbrawn.supabase.co/functions/v1/solicitacao-api";
+  var MODULOS = ["Planner", "CPO", "MOP", "QuizQuality", "Cadastro", "Orçamento", "Não existe em tela hoje"];
+  var CONSUMO = ["Power BI", "Excel / Google Sheets", "Outra ferramenta", "Ainda não sei"];
+
+  function montaChips(idContainer, valores) {
+    var box = document.getElementById(idContainer);
+    valores.forEach(function (v) {
+      var b = document.createElement("button");
+      b.type = "button"; b.className = "chip"; b.textContent = v;
+      b.setAttribute("aria-pressed", "false");
+      b.addEventListener("click", function () {
+        b.setAttribute("aria-pressed", b.getAttribute("aria-pressed") === "true" ? "false" : "true");
+      });
+      box.appendChild(b);
+    });
+  }
+  montaChips("chipsModulos", MODULOS);
+  montaChips("chipsConsumo", CONSUMO);
+
+  function chipsMarcados(idContainer) {
+    var marcados = [];
+    document.querySelectorAll("#" + idContainer + " .chip[aria-pressed=true]").forEach(function (c) {
+      marcados.push(c.textContent);
+    });
+    return marcados;
+  }
+
+  var selUrgencia = document.getElementById("urgencia");
+  var campoComp = document.getElementById("campoCompromisso");
+  selUrgencia.addEventListener("change", function () {
+    var mostrar = selUrgencia.value === "Crítica" || selUrgencia.value === "Alta";
+    campoComp.classList.toggle("oculto", !mostrar);
+  });
+
+  var selAcesso = document.getElementById("acesso");
+  selAcesso.addEventListener("change", function () {
+    document.getElementById("flagAcesso").style.display =
+      selAcesso.value === "O cliente final também" ? "flex" : "none";
+  });
+
+  var OBRIG = ["nome", "email", "cliente", "atende", "titulo", "pergunta", "indicador", "acao", "dados", "detalhe", "historico", "frequencia", "acesso", "urgencia"];
+
+  document.getElementById("form").addEventListener("submit", function (ev) {
+    ev.preventDefault();
+    var banner = document.getElementById("erroBanner");
+    banner.classList.add("oculto");
+
+    var invalidos = [];
+    OBRIG.forEach(function (id) {
+      var el = document.getElementById(id);
+      el.classList.remove("invalid");
+      if (!el.value.trim()) { el.classList.add("invalid"); invalidos.push(el); }
+    });
+    var comp = document.getElementById("compromisso");
+    comp.classList.remove("invalid");
+    if ((selUrgencia.value === "Crítica" || selUrgencia.value === "Alta") && !comp.value.trim()) {
+      comp.classList.add("invalid"); invalidos.push(comp);
+    }
+    if (invalidos.length > 0) {
+      banner.textContent = "Faltam campos obrigatórios — estão destacados em vermelho.";
+      banner.classList.remove("oculto");
+      invalidos[0].scrollIntoView({ behavior: "smooth", block: "center" });
+      invalidos[0].focus({ preventScroll: true });
+      return;
+    }
+
+    var corpo = {
+      website: document.querySelector("input[name=website]").value,
+      nome: document.getElementById("nome").value,
+      email: document.getElementById("email").value,
+      cliente: document.getElementById("cliente").value,
+      atende: document.getElementById("atende").value,
+      titulo: document.getElementById("titulo").value,
+      pergunta: document.getElementById("pergunta").value,
+      indicador: document.getElementById("indicador").value,
+      acao: document.getElementById("acao").value,
+      workaround: document.getElementById("workaround").value,
+      dados: document.getElementById("dados").value,
+      modulos: chipsMarcados("chipsModulos"),
+      detalhe: document.getElementById("detalhe").value,
+      historico: document.getElementById("historico").value,
+      frequencia: document.getElementById("frequencia").value,
+      consumo: chipsMarcados("chipsConsumo"),
+      acesso: selAcesso.value,
+      escala: document.getElementById("escala").value,
+      urgencia: selUrgencia.value,
+      compromisso: comp.value,
+      links: document.getElementById("links").value,
+      obs: document.getElementById("obs").value
+    };
+
+    var btn = document.getElementById("btnEnviar");
+    btn.disabled = true; btn.textContent = "Enviando…";
+
+    fetch(API_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(corpo)
+    }).then(function (r) { return r.json().then(function (j) { return { st: r.status, j: j }; }); })
+      .then(function (res) {
+        if (!res.j.ok) throw new Error(res.j.msg || "Erro ao enviar.");
+        document.getElementById("form").classList.add("oculto");
+        var msg = document.getElementById("msgSucesso");
+        if (res.j.jira) {
+          msg.textContent = "Seu pedido virou um card no backlog do time de produto. O retorno acontece por lá — guarde o número do registro.";
+        } else {
+          msg.textContent = "Seu pedido foi salvo com segurança e será sincronizado com o Jira pelo time — nenhum dado se perdeu. Guarde o número do registro.";
+        }
+        document.getElementById("numRegistro").textContent = "Registro nº " + res.j.registro;
+        document.getElementById("sucesso").classList.remove("oculto");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      })
+      .catch(function (e) {
+        banner.textContent = "Não foi possível enviar: " + e.message + " Suas respostas continuam aqui — tente de novo.";
+        banner.classList.remove("oculto");
+        window.scrollTo({ top: 0, behavior: "smooth" });
+        btn.disabled = false; btn.textContent = "Enviar solicitação";
+      });
+  });
+})();
+</script>
+</body>
+</html>
